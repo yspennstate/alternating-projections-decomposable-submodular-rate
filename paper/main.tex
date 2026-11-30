@@ -1,0 +1,592 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\setlength{\emergencystretch}{2.5em}
+
+\begin{document}
+\raggedbottom
+
+\title[Alternating projections for decomposable submodular minimization]{The exact rate of alternating
+projections for decomposable submodular minimization}
+\author{Yitzchak Shmalo}
+\date{30 November 2026}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{90C27, 90C25, 05C50, 65K05}
+\keywords{submodular function minimization, alternating projections, Friedrichs angle, base polytope, path
+Laplacian, Douglas--Rachford}
+
+\begin{abstract}
+A decomposable submodular function $F=F_1+\dots+F_R$ on a ground set of $N$ elements can be minimized by
+alternating projections between the subspace $A=\{(z_1,\dots,z_R):z_1+\dots+z_R=0\}$ and the product of the base
+polytopes of the $F_r$. Nishihara, Jegelka and Jordan proved that this method converges linearly, with a worst-case
+rate between $1-(1-\cos(2\pi/N))/R$ and $1-1/(N^2R^2)$; Ene, Nguyen and V\'egh improved the upper bound to
+$1-(N\sqrt R/2+1)^{-2}$, which has the right order. We show that the worst-case rate is exactly
+$1-(1-\cos(\pi/N))/R$. For the upper bound, the reduction of Nishihara, Jegelka and Jordan leads to averages
+$(P_1+\dots+P_R)/R$ of projections $P_r$ that replace each coordinate of a vector in $\R^N$ by its average over a block
+of a partition; such an average is a symmetric doubly stochastic matrix, and Fiedler's eigenvalue inequality for these
+matrices shows that it has no eigenvalue in the interval $(1-(1-\cos(\pi/N))/R,\,1)$. The lower bound is attained by
+the cut function of a path, split into two matchings.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $V=\{1,\dots,N\}$. A set function $G:2^V\to\R$ is \emph{submodular} if
+$G(S)+G(T)\ge G(S\cup T)+G(S\cap T)$ for all $S,T\subseteq V$, and \emph{normalized} if $G(\emptyset)=0$. Many
+submodular functions that arise in practice, for example graph cut functions and functions built from small cliques
+in image models, are sums $F=F_1+\dots+F_R$ of simpler submodular functions, each of which is easy to handle on its
+own. Minimizing such a decomposable function was studied by Stobbe and Krause~\cite{StobbeKrause} and by Jegelka,
+Bach and Sra~\cite{JBS}, who proposed to minimize it through a continuous best-approximation problem between two
+convex sets and to solve that problem by alternating projections or by the Douglas--Rachford method.
+
+For a normalized submodular $G$, write $z(S)=\sum_{i\in S}z_i$ for $z\in\R^N$ and $S\subseteq V$, and let
+\[
+  B(G)=\{z\in\R^N:\ z(S)\le G(S)\ \text{for all } S\subseteq V,\ z(V)=G(V)\}
+\]
+be its \emph{base polytope}~\cite{Fujishige}. In the Euclidean space $(\R^N)^R$ consider the subspace
+and the polytope
+\begin{equation}\label{eq:AB}
+  A=\Bigl\{(z_1,\dots,z_R):\ \sum_{r=1}^R z_r=0\Bigr\},\qquad B=B(F_1)\times\dots\times B(F_R).
+\end{equation}
+A pair of nearest points of $A$ and $B$ yields a minimizer of $F$: if $(a^*,b^*)$ is such a pair and
+$s^*=\sum_r b^*_r$, then $\{i:s^*_i<0\}$ is a minimizer of $F$~\cite{JBS,NJJ}. \emph{Alternating projections} start from $a_0\in A$ and iterate
+\begin{equation}\label{eq:AP}
+  b_j=P_B(a_j),\qquad a_{j+1}=P_A(b_j)\qquad (j\ge0),
+\end{equation}
+where $P_C$ denotes the Euclidean nearest-point map onto a closed convex set $C$. The sequences converge to a pair
+$(a^*,b^*)$ of nearest points (Cheney and Goldstein~\cite{CheneyGoldstein}).
+
+\subsection*{What is known}
+Nishihara, Jegelka and Jordan~\cite{NJJ} proved that~\eqref{eq:AP} converges linearly and gave bounds on the worst-case
+rate that hold for every decomposition. Their upper bound~\cite[Theorem~12]{NJJ} is
+$\|a_j-a^*\|\le 2\|a_0-a^*\|(1-1/(N^2R^2))^j$, and the same for $b_j$. For their lower bound they took the cut
+function of a cycle on $N$ vertices (with $N$ even), split into two matchings, and showed that the squared cosine of
+the Friedrichs angle that governs the rate equals $1-(1-\cos(2\pi/N))/R$~\cite[Lemma~13, Theorem~14]{NJJ}. Ene,
+Nguyen and V\'egh~\cite[Theorem~4.2]{ENV} proved that the condition number $\kappa_*$ that controls the rate (see
+Section~\ref{sec:reduction}) satisfies $\kappa_*\le N\sqrt R/2+1$, so that the rate is at most
+$1-(N\sqrt R/2+1)^{-2}\approx1-4/(N^2R)$; together with the example of~\cite{NJJ} this determines the order,
+$\kappa_*=\Theta(N\sqrt R)$, but not the constant. Coordinate descent methods for the same problem were analysed by Ene and Nguyen~\cite{EneNguyen}, and Li and
+Milenkovic~\cite{LiMilenkovic} refined the analysis using incidence relations between the $F_r$ and the ground set.
+
+\subsection*{The result}
+We prove that the worst-case rate is exactly the number $\rho_{N,R}$ below, and that it is attained by the cut
+function of a path. For $N,R\ge2$ put
+\begin{equation}\label{eq:rho}
+  \rho_{N,R}=1-\frac{1-\cos(\pi/N)}{R}.
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+Let $N\ge2$ and $R\ge2$.
+\begin{enumerate}
+\item For all normalized submodular $F_1,\dots,F_R$ on $V$ and every $a_0\in A$, the iterates~\eqref{eq:AP}
+converge to a pair $(a^*,b^*)$ of nearest points of $A$ and $B$ with
+\[
+ \|a_j-a^*\|\le 2\|a_0-a^*\|\,\rho_{N,R}^{\,j},\qquad \|b_j-b^*\|\le 2\|b_0-b^*\|\,\rho_{N,R}^{\,j}\qquad(j\ge0).
+\]
+\item Let $F_1$ and $F_2$ be the cut functions of the two matchings $\{12,34,\dots\}$ and $\{23,45,\dots\}$ of the
+path $1-2-\dots-N$, and $F_r=0$ for $r\ge3$. There is $a_0\in A\setminus\{0\}$ for which $a^*=b^*=0$ and
+$a_j=\rho_{N,R}^{\,j}a_0$ for every $j$.
+\end{enumerate}
+Consequently $\rho_{N,R}$ is the smallest number $\rho$ such that for every instance and every starting point
+$\|a_j-a^*\|=O(\rho^j)$.
+\end{theorem}
+
+Thus no decomposition into $R$ summands on $N$ elements makes alternating projections converge more slowly than a
+geometric sequence with ratio $\rho_{N,R}$, and a path whose edges are shared between two summands converges exactly
+at that ratio. In the smallest case, $N=2$, the only nontrivial summand is the cut of one edge and $\rho_{2,R}=1-1/R$; for
+$R=2$ alternating projections converge at ratio $1/2$, and no instance does worse.
+
+Since $1-\cos(\pi/N)<1-\cos(2\pi/N)$, the path is a slower instance than the cycle of~\cite{NJJ}, and the theorem
+closes the gap between the two bounds of~\cite{NJJ}. As $N\to\infty$, $1-\rho_{N,R}=\pi^2/(2N^2R)+O(N^{-4}R^{-1})$.
+For large $N$ the bound of~\cite{ENV} thus has a gap of about $4/(N^2R)$ below one, against the exact
+$\pi^2/(2N^2R)\approx4.93/(N^2R)$.
+
+The proof of part~(1) follows the reduction of~\cite{NJJ}: the rate is bounded by the largest squared cosine of a
+Friedrichs angle between $A$ and the directions of the faces of $B$, and each face direction of a base polytope is
+described by a partition of $V$ (Section~\ref{sec:reduction}). The resulting linear algebra problem asks for the
+spectral gap of the average of $R$ block-averaging projections, and Theorem~\ref{thm:partition} bounds it below by
+$(1-\cos(\pi/N))/R$. This bound is a consequence of Fiedler's inequality~\cite{Fiedler72} for symmetric doubly
+stochastic matrices, as we explain after its statement; we also give a short direct proof, which sorts the entries of a
+vector and compares the energy of each block with the Dirichlet energy of a path. The corresponding estimate
+in~\cite[Theorem~12]{NJJ} has $1/(N^2R^2)$ in place of $(1-\cos(\pi/N))/R\approx\pi^2/(2N^2R)$, and the bound
+of~\cite{ENV} has the right order with a smaller constant. The new points are that this spectral bound is attained by
+an instance of the minimization problem, the path, and that the reduction then gives the worst-case rate exactly.
+
+The paper is organised as follows.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Section & Content\\
+\midrule
+\ref{sec:partition} & the spectral inequality for averages of partition projections (Theorem~\ref{thm:partition})\\
+\ref{sec:reduction} & the upper bound, part~(1) of Theorem~\ref{thm:main}\\
+\ref{sec:path} & the path instance, part~(2) of Theorem~\ref{thm:main}\\
+\ref{sec:dr} & the Douglas--Rachford method on the path instance\\
+\ref{sec:numerics} & a numerical check\\
+\ref{sec:open} & remarks and open questions\\
+\ref{app:symbols} & table of symbols\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Averages of partition projections}\label{sec:partition}
+
+A \emph{partition} $\Pi$ of $V$ is a set of nonempty disjoint \emph{blocks} with union $V$. Its \emph{averaging
+projection} $P_\Pi:\R^N\to\R^N$ replaces each coordinate by the mean over its block:
+$(P_\Pi x)_i=|\beta|^{-1}\sum_{k\in\beta}x_k$ for $i\in\beta\in\Pi$. It is the orthogonal projection onto the
+vectors that are constant on every block, and
+\begin{equation}\label{eq:blockenergy}
+  x^{\top}(I-P_\Pi)x=\|x-P_\Pi x\|^2=\sum_{\beta\in\Pi}E_\beta(x),\qquad
+  E_\beta(x)=\sum_{i\in\beta}\Bigl(x_i-\frac1{|\beta|}\sum_{k\in\beta}x_k\Bigr)^2 .
+\end{equation}
+
+Given partitions $\Pi_1,\dots,\Pi_R$, let $P_r=P_{\Pi_r}$ and
+\[
+  K=\frac1R\sum_{r=1}^R P_r .
+\]
+Join two indices of $V$ by an edge when they lie in a common block of some $\Pi_r$, and call the connected components
+of this graph the \emph{components} of the family. By~\eqref{eq:blockenergy}, $x^{\top}(I-K)x=0$ exactly when $x$ is
+constant on every block of every $\Pi_r$, that is, constant on every component. So the eigenspace of $K$ for the
+eigenvalue one is
+\[
+ \Fix(K)=\{x:\ x \text{ is constant on each component}\},
+\]
+and since $0\preceq K\preceq I$, every other eigenvalue of $K$ lies in $[0,1)$ and belongs to an eigenvector in
+$\Fix(K)^\perp$, the space of vectors with mean zero on each component.
+
+The following bound is a consequence of an eigenvalue inequality of Fiedler~\cite{Fiedler72}, as explained after
+the statement; we also give a self-contained proof.
+
+\begin{theorem}\label{thm:partition}
+Let $\Pi_1,\dots,\Pi_R$ be partitions of $V$ whose largest component has $s\ge2$ elements. Then for every
+$x\in\Fix(K)^\perp$,
+\[
+ x^{\top}Kx\le\Bigl(1-\frac{1-\cos(\pi/s)}{R}\Bigr)\|x\|^2 .
+\]
+In particular every eigenvalue of $K$ other than one is at most $\rho_{N,R}$. If all components are single points,
+then $\Fix(K)^\perp=\{0\}$.
+\end{theorem}
+
+We first explain the derivation from Fiedler's inequality. For a symmetric doubly
+stochastic $n\times n$ matrix $Y=(y_{ik})$ let
+\[
+ \mu(Y)=\min_{\emptyset\ne S\subsetneq\{1,\dots,n\}}\ \sum_{i\in S,\,k\notin S}y_{ik}
+\]
+be its measure of irreducibility. Fiedler proved that the two largest eigenvalues $\lambda_1=1\ge\lambda_2$ of $Y$ satisfy
+$\lambda_1-\lambda_2\ge2(1-\cos(\pi/n))\,\mu(Y)$~\cite{Fiedler72}; see also~\cite{Fiedler75}, where
+it is derived from a minimax formula. The matrix $K$ is symmetric with nonnegative entries
+$K_{ik}=R^{-1}\sum_r\chi_r(i,k)/|\beta_r(i)|$, where $\beta_r(i)$ is the block of $\Pi_r$ containing $i$ and
+$\chi_r(i,k)$ is $1$ if $k\in\beta_r(i)$ and $0$ otherwise. Its row sums are one, and it is the direct sum of its
+principal submatrices $K_C$ over the components $C$. Let $C$ have $n\ge2$ elements and let $\emptyset\ne S\subsetneq
+C$. Because $C$ is connected, some block $\beta$ of some $\Pi_r$ meets both $S$ and $C\setminus S$. If $j$ of its
+$\ell$ elements lie in $S$, then $1\le j\le\ell-1$, and the block contributes
+$j(\ell-j)/(\ell R)\ge(\ell-1)/(\ell R)\ge1/(2R)$ to the sum over $S$. Thus $\mu(K_C)\ge1/(2R)$, and every eigenvalue of
+$K_C$ below one is at most $1-(1-\cos(\pi/n))/R$, which is at most $1-(1-\cos(\pi/s))/R$ since $n\le s$. An eigenvector
+of $K$ for an eigenvalue below one is a sum of eigenvectors of the $K_C$, each with mean zero on its component, so this
+is the bound of Theorem~\ref{thm:partition}.
+
+We now give a self-contained proof, which shows where the path comes from. Two facts go into it. The first is an inequality for one block.
+
+\begin{lemma}\label{lem:block}
+Let $b\ge2$ and $y_1\le y_2\le\dots\le y_b$ be real numbers with mean $\bar y$. Then
+\[
+ \sum_{i=1}^b(y_i-\bar y)^2\ \ge\ \frac12\sum_{a=1}^{b-1}(y_{a+1}-y_a)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+The identity $\sum_i(y_i-\bar y)^2=\frac1b\sum_{1\le i<j\le b}(y_j-y_i)^2$ follows by expanding both sides. Write
+$g_a=y_{a+1}-y_a\ge0$. For $i<j$, $(y_j-y_i)^2=(g_i+\dots+g_{j-1})^2\ge g_i^2+\dots+g_{j-1}^2$, because all cross terms
+are nonnegative. The gap $g_a$ appears for the $a(b-a)$ pairs with $i\le a<j$, so
+\[
+ \sum_i(y_i-\bar y)^2\ \ge\ \sum_{a=1}^{b-1}\frac{a(b-a)}{b}\,g_a^2 .
+\]
+Finally $a(b-a)\ge b-1\ge b/2$ for $1\le a\le b-1$ and $b\ge2$.
+\end{proof}
+
+The second is the spectrum of the path. For $l\ge2$, the Laplacian $L_l$ of the path on $l$ vertices satisfies
+$x^{\top}L_lx=\sum_{k=1}^{l-1}(x_{k+1}-x_k)^2$, and its eigenvalues are $2(1-\cos(j\pi/l))$, $j=0,\dots,l-1$, with
+eigenvectors
+\begin{equation}\label{eq:cosine}
+ v_j(k)=\cos\bigl(j\pi(k-\tfrac12)/l\bigr),\qquad k=1,\dots,l .
+\end{equation}
+This is standard~\cite{BrouwerHaemers}; it can be checked directly, since
+$v_j(k-1)+v_j(k+1)=2\cos(j\pi/l)v_j(k)$ gives the interior rows, and $v_j(0)=v_j(1)$, $v_j(l+1)=v_j(l)$ give the two
+end rows. The eigenvalues are distinct, so for $x$ with $\sum_kx_k=0$ (orthogonal to $v_0=\one$),
+\begin{equation}\label{eq:pathgap}
+  \sum_{k=1}^{l-1}(x_{k+1}-x_k)^2\ \ge\ 2\bigl(1-\cos(\pi/l)\bigr)\sum_{k=1}^lx_k^2 ,
+\end{equation}
+with equality if and only if $x$ is a multiple of $v_1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:partition}]
+By~\eqref{eq:blockenergy},
+\[
+ x^{\top}(I-K)x=\frac1R\sum_{r=1}^R\ \sum_{\beta\in\Pi_r}E_\beta(x).
+\]
+Every block lies inside one component, so it suffices to fix a component $C$ with $l=|C|\ge2$ elements and to show
+\begin{equation}\label{eq:component}
+ \sum_{r=1}^R\ \sum_{\beta\in\Pi_r,\ \beta\subseteq C}E_\beta(x)\ \ge\ \bigl(1-\cos(\pi/l)\bigr)\sum_{i\in C}x_i^2
+\end{equation}
+for $x$ with $\sum_{i\in C}x_i=0$. (Components with one element carry $x_i=0$ and contribute nothing.) Since
+$1-\cos(\pi/l)\ge1-\cos(\pi/s)$ for $l\le s$, summing~\eqref{eq:component} over components and dividing by $R$
+gives $x^{\top}(I-K)x\ge\frac{1-\cos(\pi/s)}{R}\|x\|^2$, which is the claim.
+
+List the elements of $C$ as $c_1,\dots,c_l$ so that $x_{c_1}\le\dots\le x_{c_l}$ (ties in any order), and put
+$\gamma_k=x_{c_{k+1}}-x_{c_k}\ge0$ for $1\le k<l$. Let $\beta\subseteq C$ be a block with $b\ge2$ elements, and let
+$c_{k_1},\dots,c_{k_b}$ be its elements with $k_1<\dots<k_b$. Each gap of the block is a sum of consecutive gaps of
+the whole list, $x_{c_{k_{a+1}}}-x_{c_{k_a}}=\gamma_{k_a}+\dots+\gamma_{k_{a+1}-1}$, so its square is at least
+$\gamma_{k_a}^2+\dots+\gamma_{k_{a+1}-1}^2$. By Lemma~\ref{lem:block},
+\[
+ E_\beta(x)\ \ge\ \frac12\sum_{k_1\le k<k_b}\gamma_k^2 .
+\]
+In words, a block pays half of every squared gap $\gamma_k^2$ whose position $k$ it \emph{straddles}, meaning that it
+has elements on both sides, one among $c_1,\dots,c_k$ and one among $c_{k+1},\dots,c_l$. Every position $k$ is
+straddled by at least one block of some $\Pi_r$: otherwise no edge of the graph joins $\{c_1,\dots,c_k\}$ to
+$\{c_{k+1},\dots,c_l\}$, and $C$ would not be connected. Blocks with one element have $E_\beta=0$ and straddle
+nothing. Hence
+\[
+ \sum_{r}\ \sum_{\beta\in\Pi_r,\ \beta\subseteq C}E_\beta(x)\ \ge\ \frac12\sum_{k=1}^{l-1}\gamma_k^2
+ \ \ge\ \bigl(1-\cos(\pi/l)\bigr)\sum_{k=1}^lx_{c_k}^2 ,
+\]
+by~\eqref{eq:pathgap} applied to the sorted vector $(x_{c_1},\dots,x_{c_l})$, which has sum zero. This
+is~\eqref{eq:component}.
+\end{proof}
+
+\begin{remark}\label{rem:equality}
+Equality in Theorem~\ref{thm:partition} occurs for the two partitions of $V$ into the pairs of the matchings
+$\{12,34,\dots\}$ and $\{23,45,\dots\}$ of the path $1-2-\dots-N$ (and singletons for the uncovered indices), together
+with $R-2$ copies of the partition into singletons. Each pair $\{k,k+1\}$ has energy $\frac12(x_{k+1}-x_k)^2$, every
+edge of the path appears in exactly one pair, and the singletons contribute nothing, so
+$x^{\top}(I-K)x=\frac1{2R}\,x^{\top}L_Nx$ for every $x$. With $x=v_1$ this gives
+$Kv_1=\rho_{N,R}v_1$. The same holds for any proper colouring of the edges of the path with at most $R$ colours.
+Here $K=I-L_N/(2R)$, the smallest cut of the path is a single edge, and $\mu(K)=1/(2R)$, so this matrix also gives
+equality in Fiedler's inequality.
+\end{remark}
+
+\begin{remark}\label{rem:random}
+Theorem~\ref{thm:partition} also bounds a random version of the averaging. Let $r_0,r_1,\dots$ be independent and
+uniform on $\{1,\dots,R\}$, and $x_{j+1}=P_{r_j}x_j$ with $x_0\in\Fix(K)^\perp$. Each $P_r$ is an orthogonal projection
+whose range contains $\Fix(K)$, so $P_r$ maps $\Fix(K)^\perp$ into itself, and $\|P_rx\|^2=x^{\top}P_rx$. Conditioning
+on $x_j$ gives $\mathbb{E}\,\|x_{j+1}\|^2=\mathbb{E}\,x_j^{\top}Kx_j\le\rho_{N,R}\,\mathbb{E}\,\|x_j\|^2$, so
+$\mathbb{E}\,\|x_j\|^2\le\rho_{N,R}^{\,j}\|x_0\|^2$. The same mean-square argument is used for randomized gossip by
+Boyd, Ghosh, Prabhakar and Shah~\cite[Section~III-A, Lemma~2]{BGPS}, where each step averages a single pair. For the partitions of Remark~\ref{rem:equality} and $x_0=v_1$ the
+first step has $\mathbb{E}\,\|x_1\|^2=\rho_{N,R}\|x_0\|^2$, so the one-step factor cannot be improved; after the first
+step the iterate is no longer an eigenvector, and we do not determine the exact rate for $j\ge2$.
+\end{remark}
+
+\section{The upper bound}\label{sec:reduction}
+
+We use the following facts from~\cite{NJJ}. For subspaces $U,W$ of a Euclidean space, the cosine of the
+\emph{Friedrichs angle} is
+\[
+ c_F(U,W)=\sup\{\langle u,w\rangle:\ u\in U\cap(U\cap W)^\perp,\ w\in W\cap(U\cap W)^\perp,\ \|u\|,\|w\|\le1\},
+\]
+see~\cite[Chapter~9]{Deutsch}. For a face $G$ of a polyhedron let $\operatorname{aff}_0(G)$ be the linear subspace
+parallel to its affine hull.
+
+\begin{itemize}
+\item \cite[Theorem~2]{NJJ}: if $P,Q$ are closed convex sets whose regularity constant $\kappa_*$ (defined
+in~\cite[Section~3.1]{NJJ}) is finite, alternating projections
+between them satisfy $\|p_j-p^*\|\le2\|p_0-p^*\|(1-\kappa_*^{-2})^j$ and $\|q_j-q^*\|\le2\|q_0-q^*\|(1-\kappa_*^{-2})^j$.
+For polyhedra $\kappa_*<\infty$~\cite[Corollary~5.26]{BauschkeBorwein}.
+\item \cite[Corollary~5]{NJJ}: if $P,Q$ are polyhedra, then $1-\kappa_*^{-2}\le\theta$, where
+\[
+ \theta=\max_{G,H}\,c_F\bigl(\operatorname{aff}_0(G),\operatorname{aff}_0(H)\bigr)^2 ,
+\]
+the maximum taken over faces $G$ of $P$ and $H$ of $Q$.
+\item \cite[Proposition~7 and Corollary~8]{NJJ}: for every face of $B(G)$ there is a partition $\{A_1,\dots,A_M\}$ of
+$V$ with $\operatorname{aff}_0=\{z:\ z(A_1\cup\dots\cup A_m)=0,\ m=1,\dots,M\}$, which is the same as
+$\{z:\ z(A_m)=0,\ m=1,\dots,M\}$.
+\item \cite[Lemma~6]{NJJ}: if $S$ and $T$ have orthonormal rows and the same number of columns, then
+$c_F(\ker S,\ker T)$ is the largest singular value of $ST^{\top}$ that is less than one, and zero if there is none.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\,(1)]
+The subspace $A$ has only itself as a face. A face of $B$ is a product of faces of the $B(F_r)$, so its direction
+space is $L=L_1\times\dots\times L_R$, where by the third fact $L_r=\{z:\ z(\beta)=0 \text{ for } \beta\in\Pi_r\}$
+for a partition $\Pi_r$ of $V$. The orthogonal complement $L_r^\perp$ is spanned by the indicator vectors of the
+blocks of $\Pi_r$, so the orthogonal projection onto it is the averaging projection $P_r=P_{\Pi_r}$, and the
+projection onto $L^\perp$ is $\operatorname{diag}(P_1,\dots,P_R)$.
+
+Let $J:\R^N\to(\R^N)^R$, $Jx=(x,\dots,x)/\sqrt R$. Then $J^{\top}J=I$, and $A=\ker J^{\top}$. Let $T$ be a matrix whose
+rows form an orthonormal basis of $L^\perp$, so that $L=\ker T$ and $T^{\top}T=\operatorname{diag}(P_1,\dots,P_R)$.
+The squared singular values of $J^{\top}T^{\top}$ are the eigenvalues of
+\[
+ J^{\top}T^{\top}TJ=J^{\top}\operatorname{diag}(P_1,\dots,P_R)J=\frac1R\sum_{r=1}^RP_r=K .
+\]
+By the fourth fact, $c_F(A,L)^2$ is the largest eigenvalue of $K$ that is less than one, or zero. By
+Theorem~\ref{thm:partition} it is at most $\rho_{N,R}<1$. This holds for every face of $B$, so $\theta\le\rho_{N,R}$,
+and the first two facts give the bounds of part~(1) with $1-\kappa_*^{-2}\le\rho_{N,R}$.
+\end{proof}
+
+\section{The path instance}\label{sec:path}
+
+For an edge $ij$ let $g_{ij}(S)=1$ if exactly one of $i,j$ lies in $S$ and $g_{ij}(S)=0$ otherwise. This is a cut
+function, hence normalized and submodular~\cite{Bach}. For a matching $M$ (a set of disjoint edges) put
+$F_M=\sum_{ij\in M}g_{ij}$, and let $L_M$ be the span of the vectors $e_i-e_j$, $ij\in M$.
+
+\begin{lemma}\label{lem:box}
+$B(F_M)=\bigl\{\sum_{ij\in M}t_{ij}(e_i-e_j):\ |t_{ij}|\le1\bigr\}$. In particular $B(F_M)\subseteq L_M$, and
+$B(F_M)$ contains the ball of radius $\sqrt2$ about the origin in $L_M$.
+\end{lemma}
+
+\begin{proof}
+If $z=\sum t_{ij}(e_i-e_j)$ with $|t_{ij}|\le1$, then $z(V)=0=F_M(V)$ and
+$z(S)=\sum t_{ij}(\chi_S(i)-\chi_S(j))\le\sum|\chi_S(i)-\chi_S(j)|=F_M(S)$, where $\chi_S$ is the indicator
+function of $S$. Conversely let
+$z\in B(F_M)$. For $ij\in M$ both $\{i,j\}$ and its complement are cut by no edge of $M$, so $z(\{i,j\})\le0$ and
+$z(V\setminus\{i,j\})\le0$; with $z(V)=0$ this forces $z_i+z_j=0$. In the same way $z_k=0$ for every $k$ not covered by
+$M$. Moreover $z_i\le F_M(\{i\})=1$ and $-z_i=z_j\le1$. So $z=\sum z_i(e_i-e_j)$ with $|z_i|\le1$, where each edge is
+written as $ij$ in a fixed orientation. For the last claim note
+$\|\sum t_{ij}(e_i-e_j)\|^2=2\sum t_{ij}^2$.
+\end{proof}
+
+If $C\subseteq L$ for a closed convex set $C$ and a subspace $L$, and $P_L(z)\in C$, then $P_C(z)=P_L(z)$, because
+$\|z-y\|^2=\|z-P_Lz\|^2+\|P_Lz-y\|^2$ for $y\in L$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\,(2)]
+Let $M_1=\{12,34,\dots\}$ and $M_2=\{23,45,\dots\}$ (for $N=2$, $M_2=\emptyset$), $F_r=F_{M_r}$ for $r=1,2$ and
+$F_r=0$ for $r\ge3$. Then $B(F_r)=\{0\}$ for $r\ge3$, so $B\subseteq L=L_{M_1}\times L_{M_2}\times\{0\}^{R-2}$, and by
+Lemma~\ref{lem:box}, $B$ contains every point of $L$ of norm at most $\sqrt2$. The complement $L_{M}^\perp$ is spanned
+by the vectors $e_i+e_j$ ($ij\in M$) and $e_k$ ($k$ uncovered), so the projection onto $L^\perp$ is
+$Q=\operatorname{diag}(P_1,P_2,I,\dots,I)$, where $P_r$ averages over the pairs of $M_r$. These are the partitions of
+Remark~\ref{rem:equality}, so with $J$ as in Section~\ref{sec:reduction}, $J^{\top}QJ=K$ and $Kv=\rho v$ for
+$\rho=\rho_{N,R}$ and $v=v_1/\|v_1\|$ from~\eqref{eq:cosine} with $l=N$.
+
+Let $D=JJ^{\top}$, the projection onto $A^\perp$, and $d=Jv$, a unit vector in $A^\perp$. Then $DQd=J(J^{\top}QJ)v=\rho d$
+and $\langle Qd,d\rangle=v^{\top}Kv=\rho$. Put
+\[
+ z=Qd-\rho d .
+\]
+Then $Dz=\rho d-\rho d=0$, so $z\in A$, and $\|z\|^2=\langle Qd,d\rangle-2\rho\langle Qd,d\rangle+\rho^2=\rho(1-\rho)>0$.
+Further $P_Lz=(I-Q)z=-\rho(I-Q)d$ and
+\[
+ P_AP_Lz=-\rho(I-D)(I-Q)d=-\rho\,(d-Qd-d+\rho d)=\rho z .
+\]
+Take $a_0=\varepsilon z$ with $\varepsilon>0$ so small that $\|P_La_0\|\le\sqrt2$. Suppose $a_j=\rho^ja_0$. Then
+$P_La_j=\rho^jP_La_0\in B$, so $b_j=P_B(a_j)=P_L(a_j)$ by the remark before the proof, and
+$a_{j+1}=P_A(b_j)=\rho^{j}P_AP_La_0=\rho^{j+1}a_0$. By induction $a_j=\rho^ja_0$ and $b_j=\rho^jP_La_0$ for all $j$, with
+$P_La_0=-\varepsilon\rho(I-Q)d\ne0$ since $\|(I-Q)d\|^2=1-\rho$. The limits are $a^*=b^*=0$, a pair of nearest points
+because $0\in A\cap B$.
+\end{proof}
+
+\begin{proof}[Proof of the final statement of Theorem~\ref{thm:main}]
+By part~(1), $\rho=\rho_{N,R}$ has the property. If $\rho<\rho_{N,R}$, the instance of part~(2) has
+$\|a_j-a^*\|=\rho_{N,R}^{\,j}\|a_0\|$, which is not $O(\rho^j)$.
+\end{proof}
+
+\section{Douglas--Rachford on the path instance}\label{sec:dr}
+
+The Douglas--Rachford method for the pair $A,B$ iterates $w_{j+1}=\frac12(w_j+\mathcal R_B\mathcal R_Aw_j)$ with reflections
+$\mathcal R_C=2P_C-I$; it was proposed for this problem in~\cite{JBS}. On the instance of Theorem~\ref{thm:main}\,(2), the
+reflections of points near the origin are the reflections in the subspaces $A$ and $L$, because $\mathcal R_A$ is linear and
+$P_B=P_L$ on the set of points whose projection to $L$ has norm at most $\sqrt2$. For two subspaces, Bauschke, Bello
+Cruz, Nghia, Phan and Wang~\cite{BBNPW} showed that the method converges linearly with rate exactly the cosine of the
+Friedrichs angle. Here $c_F(A,L)=\sqrt{\rho_{N,R}}$ by Section~\ref{sec:reduction} and Remark~\ref{rem:equality}, so
+Douglas--Rachford started close enough to the origin converges with rate exactly $\sqrt{\rho_{N,R}}$. More
+precisely, let $\Phi=\frac12(I+\mathcal R_L\mathcal R_A)$. Since $A^\perp$ and $L^\perp$ both contain the constant vectors,
+the fixed space $\Fix\Phi$, the orthogonal direct sum of $A\cap L$ and $A^\perp\cap L^\perp$, is not $\{0\}$, and~\cite{BBNPW} gives
+$\|\Phi^n-P_{\Fix\Phi}\|=\sqrt{\rho_{N,R}}^{\,n}$: the governing sequence $w_j$ converges to $P_{\Fix\Phi}w_0$, and the
+shadow sequence $P_Aw_j$, which carries the approximate minimizers, converges to $P_{A\cap L}w_0=0$. Here
+$A\cap L=\{0\}$: if $z\in A\cap L$ then $z_r=0$ for $r\ge3$ and $z_1=-z_2\in L_{M_1}\cap L_{M_2}$; a vector of this
+intersection vanishes at the vertex $1$, which no edge of $M_2$ covers, hence at $2$ because its entries on the pair
+$12$ of $M_1$ sum to zero, and in the same way along the whole path. All this applies to
+every $w_0$ with $\|w_0\|\le\sqrt2$: the map $\Phi$ is nonexpansive and fixes the origin, so
+$\|P_L\mathcal R_Aw_j\|\le\|\mathcal R_Aw_j\|\le\|w_j\|\le\sqrt2$ for all $j$, by induction on $j$, and there $P_B=P_L$. Local
+convergence of Douglas--Rachford near a polyhedral solution, in terms of the Friedrichs angle at the identified
+faces, is treated in general by Liang, Fadili and Peyr\'e~\cite{LFP}.
+
+\section{Numerical check}\label{sec:numerics}
+
+Three short Python scripts accompany the paper; they and their printed output are in the repository
+\url{https://github.com/yspennstate/alternating-projections-decomposable-submodular-rate/tree/v1.0}. The first draws $19{,}920$ random families of partitions with
+$2\le N\le8$ and $2\le R\le4$, computes the largest eigenvalue of $K$ below one and compares it with the bound of
+Theorem~\ref{thm:partition}; no family exceeds the bound (the largest excess is $6\times10^{-16}$), and the path
+partitions of Remark~\ref{rem:equality} meet it to within $10^{-10}$ for $2\le N\le15$, $2\le R\le5$. The second runs
+the iteration~\eqref{eq:AP} itself on the path instance from a random small starting point, with the projection onto
+each box computed coordinatewise. For $N\in\{3,4,5,8,11\}$ and $R\in\{2,3,4\}$ the ratio $\|a_{j+1}\|/\|a_j\|$ settles
+at $\rho_{N,R}$ to nine digits. On the cycle instance of~\cite{NJJ} with $N\in\{6,8,10\}$ and $R=2$, the ratio of
+successive differences settles at $1-(1-\cos(2\pi/N))/2$, and the path is slower in each case. The third runs the
+Douglas--Rachford method of Section~\ref{sec:dr} on the path instance, with the exact projection onto $B$, from $20$
+random starting points with $\|w_0\|\le\sqrt2$ for each $3\le N\le12$ and $R\in\{2,3,4\}$; in all $600$ runs the
+observed rate agrees with $\sqrt{\rho_{N,R}}$ to within $2\times10^{-10}$.
+
+\section{Remarks and open questions}\label{sec:open}
+
+The exact rate is a statement about the worst case over all decompositions with given $N$ and $R$. For a given
+decomposition, the proof of Theorem~\ref{thm:main}\,(1) gives the sharper bound $1-(1-\cos(\pi/s))/R$, where $s$ is
+the size of the largest component that a face of $B$ can produce; the equality case in Remark~\ref{rem:equality}
+shows which families of partitions meet it. Two questions remain open. The first is the exact worst-case rate when
+the summands are weighted, that is, when $A$ and $B$ sit in $(\R^N)^R$ with the inner product
+$\sum_r w_r\langle z_r,z'_r\rangle$; the averaging matrix $K$ then becomes a weighted average and the path bound
+of Theorem~\ref{thm:partition} must be replaced by a weighted one. The second concerns other ways of combining the
+summands. In the discussion closing their paper, Nishihara, Jegelka and Jordan~\cite[Section~6]{NJJ} suggest studying
+cyclic instead of parallel updates and Douglas--Rachford between the polyhedra; Section~\ref{sec:dr} shows that $\sqrt{\rho_{N,R}}$ cannot be improved for
+Douglas--Rachford, but we do not know whether $\sqrt{\rho_{N,R}}$ bounds the Douglas--Rachford rate on every
+instance. For random
+coordinate methods~\cite{EneNguyen,ENV} the order of the rate is known and the constant is not.
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside
+the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs,
+failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's
+work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+In November 2026 a Codex agent (OpenAI) proposed the self-contained proof of Theorem~\ref{thm:partition}, the path
+instance and the proof of Theorem~\ref{thm:main}\,(2).
+Claude Opus~5.5 (Anthropic), working in Claude Code, checked the proofs, wrote and ran the numerical checks, and wrote
+the paper. The author directed the work and is responsible for its content and dissemination. The result rests on
+the analysis of Nishihara, Jegelka and Jordan~\cite{NJJ}, whose reduction to Friedrichs angles and description of the
+faces of base polytopes are used without change, and the bound of Theorem~\ref{thm:partition} also follows from
+Fiedler's eigenvalue inequality~\cite{Fiedler72}.
+
+\section*{Code and data availability}
+The three scripts of Section~\ref{sec:numerics}, which use Python and NumPy, and their outputs are in the repository
+\begin{center}
+\small\url{https://github.com/yspennstate/alternating-projections-decomposable-submodular-rate/tree/v1.0}
+\end{center}
+Math Brain, in which the work was recorded, is described in~\cite{MathBrainPaper}; its public code is in~\cite{MathBrainRepo}.
+
+\appendix
+\section{Table of symbols}\label{app:symbols}
+
+\begin{center}
+\begin{tabular}{p{0.2\textwidth}p{0.58\textwidth}p{0.14\textwidth}}
+\toprule
+Symbol & Meaning & Where \\
+\midrule
+$V,\ N$ & ground set $\{1,\dots,N\}$ and its size & Section~\ref{sec:intro}\\
+$F=F_1+\dots+F_R$ & decomposable submodular function, $R$ summands & Section~\ref{sec:intro}\\
+$z(S)$ & $\sum_{i\in S}z_i$ & Section~\ref{sec:intro}\\
+$B(G)$ & base polytope of a normalized submodular $G$ & Section~\ref{sec:intro}\\
+$A,\ B$ & the subspace $\sum_rz_r=0$ and the product of base polytopes & \eqref{eq:AB}\\
+$P_C$ & nearest-point map onto a closed convex set $C$ & Section~\ref{sec:intro}\\
+$a_j,\ b_j$ & alternating-projection iterates; $a^*,b^*$ their limits & \eqref{eq:AP}\\
+$\rho_{N,R}$ & $1-(1-\cos(\pi/N))/R$, the exact worst rate & \eqref{eq:rho}\\
+$\Pi,\ \beta$ & a partition of $V$ and one of its blocks & Section~\ref{sec:partition}\\
+$P_\Pi,\ P_r$ & averaging projection of $\Pi$; of $\Pi_r$ & Section~\ref{sec:partition}\\
+$E_\beta(x)$ & energy of block $\beta$, $\sum_{i\in\beta}(x_i-\bar x_\beta)^2$ & \eqref{eq:blockenergy}\\
+$K$ & $\frac1R\sum_rP_r$ & Section~\ref{sec:partition}\\
+$\Fix(K)$ & eigenspace of $K$ for eigenvalue one & Section~\ref{sec:partition}\\
+$\Fix(K)^\perp$ & vectors with mean zero on each component & Section~\ref{sec:partition}\\
+$s$ & size of the largest component of the partitions & Theorem~\ref{thm:partition}\\
+$\mu(Y)$ & Fiedler's measure of irreducibility of a doubly stochastic $Y$ & Section~\ref{sec:partition}\\
+$\lambda_1,\ \lambda_2$ & the two largest eigenvalues of a symmetric doubly stochastic matrix & Section~\ref{sec:partition}\\
+$K_C$ & principal submatrix of $K$ on a component $C$ & Section~\ref{sec:partition}\\
+$\beta_r(i),\ \chi_r(i,k)$ & block of $\Pi_r$ containing $i$; $1$ if $k\in\beta_r(i)$, else $0$ & Section~\ref{sec:partition}\\
+$\chi_S$ & indicator function of a set $S$ & Section~\ref{sec:path}\\
+$\one$ & the all-ones vector & Section~\ref{sec:partition}\\
+$c_k,\ \gamma_k$ & entries of a component in increasing order of $x$; gaps $x_{c_{k+1}}-x_{c_k}$ & Section~\ref{sec:partition}\\
+$r_j,\ \mathbb{E}$ & independent uniform indices in $\{1,\dots,R\}$; expectation & Remark~\ref{rem:random}\\
+$\kappa_*$ & condition number of~\cite{NJJ} that controls the rate & Section~\ref{sec:reduction}\\
+$L_l,\ v_j$ & Laplacian of the path on $l$ vertices; its eigenvectors & \eqref{eq:cosine}\\
+$c_F(U,W)$ & cosine of the Friedrichs angle & Section~\ref{sec:reduction}\\
+$P,\ Q,\ p_j,\ q_j$ & two polyhedra and alternating projections between them, in the results quoted from~\cite{NJJ} & Section~\ref{sec:reduction}\\
+$\theta$; $G,\ H$ & the largest squared cosine over pairs of faces; faces of $P$ and $Q$ & Section~\ref{sec:reduction}\\
+$\operatorname{aff}_0(G)$ & direction space of a face $G$ & Section~\ref{sec:reduction}\\
+$J$ & $x\mapsto(x,\dots,x)/\sqrt R$ & Section~\ref{sec:reduction}\\
+$L,\ T$ & a face direction space in $(\R^N)^R$; a matrix with orthonormal rows spanning $L^\perp$ & Section~\ref{sec:reduction}\\
+$\bar y,\ g_a$ & mean of $y_1,\dots,y_b$; gap $y_{a+1}-y_a$ & Lemma~\ref{lem:block}\\
+$g_{ij},\ F_M,\ L_M$ & edge cut, cut of a matching $M$, span of $e_i-e_j$ ($ij\in M$) & Section~\ref{sec:path}\\
+$Q,\ D$ & projections onto $L^\perp$ and $A^\perp$ & Section~\ref{sec:path}\\
+$\mathcal R_C$ & reflection $2P_C-I$ & Section~\ref{sec:dr}\\
+$\Phi,\ w_j$ & Douglas--Rachford operator $\frac12(I+\mathcal R_L\mathcal R_A)$; its iterates & Section~\ref{sec:dr}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bach} F.~Bach, \emph{Learning with submodular functions: a convex optimization perspective}, Found. Trends
+Mach. Learn. \textbf{6} (2013), 145--373.
+
+\bibitem{BauschkeBorwein} H.~H.~Bauschke and J.~M.~Borwein, \emph{On projection algorithms for solving convex
+feasibility problems}, SIAM Rev. \textbf{38} (1996), 367--426.
+
+\bibitem{BBNPW} H.~H.~Bauschke, J.~Y.~Bello Cruz, T.~T.~A.~Nghia, H.~M.~Phan and X.~Wang, \emph{The rate of linear
+convergence of the Douglas--Rachford algorithm for subspaces is the cosine of the Friedrichs angle}, J. Approx.
+Theory \textbf{185} (2014), 63--79.
+
+\bibitem{BGPS} S.~Boyd, A.~Ghosh, B.~Prabhakar and D.~Shah, \emph{Randomized gossip algorithms}, IEEE Trans. Inform.
+Theory \textbf{52} (2006), 2508--2530.
+
+\bibitem{BrouwerHaemers} A.~E.~Brouwer and W.~H.~Haemers, \emph{Spectra of Graphs}, Springer, New York, 2012.
+
+\bibitem{CheneyGoldstein} W.~Cheney and A.~A.~Goldstein, \emph{Proximity maps for convex sets}, Proc. Amer. Math.
+Soc. \textbf{10} (1959), 448--450.
+
+\bibitem{Deutsch} F.~Deutsch, \emph{Best Approximation in Inner Product Spaces}, CMS Books in Mathematics, Springer,
+New York, 2001.
+
+\bibitem{EneNguyen} A.~Ene and H.~L.~Nguyen, \emph{Random coordinate descent methods for minimizing decomposable
+submodular functions}, Proceedings of the 32nd International Conference on Machine Learning, PMLR \textbf{37} (2015);
+arXiv:1502.02643.
+
+\bibitem{ENV} A.~Ene, H.~L.~Nguyen and L.~A.~V\'egh, \emph{Decomposable submodular function minimization: discrete
+and continuous}, Advances in Neural Information Processing Systems \textbf{30} (2017); arXiv:1703.01830.
+
+\bibitem{Fiedler72} M.~Fiedler, \emph{Bounds for eigenvalues of doubly stochastic matrices}, Linear Algebra Appl.
+\textbf{5} (1972), 299--310.
+
+\bibitem{Fiedler75} M.~Fiedler, \emph{A minimaximin formula and its application to doubly stochastic matrices},
+Mat. \v{C}asopis Sloven. Akad. Vied \textbf{25} (1975), no.~2, 139--144.
+
+\bibitem{Fujishige} S.~Fujishige, \emph{Submodular Functions and Optimization}, 2nd ed., Annals of Discrete
+Mathematics \textbf{58}, Elsevier, Amsterdam, 2005.
+
+\bibitem{JBS} S.~Jegelka, F.~Bach and S.~Sra, \emph{Reflection methods for user-friendly submodular optimization},
+Advances in Neural Information Processing Systems \textbf{26} (2013); arXiv:1311.4296.
+
+\bibitem{LiMilenkovic} P.~Li and O.~Milenkovic, \emph{Revisiting decomposable submodular function minimization with
+incidence relations}, Advances in Neural Information Processing Systems \textbf{31} (2018); arXiv:1803.03851.
+
+\bibitem{LFP} J.~Liang, J.~Fadili and G.~Peyr\'e, \emph{Local convergence properties of Douglas--Rachford and
+alternating direction method of multipliers}, J. Optim. Theory Appl. \textbf{172} (2017), 874--913; arXiv:1606.02116.
+
+\bibitem{NJJ} R.~Nishihara, S.~Jegelka and M.~I.~Jordan, \emph{On the convergence rate of decomposable submodular
+function minimization}, Advances in Neural Information Processing Systems \textbf{27} (2014); arXiv:1406.6474.
+
+\bibitem{StobbeKrause} P.~Stobbe and A.~Krause, \emph{Efficient minimization of decomposable submodular functions},
+Advances in Neural Information Processing Systems \textbf{23} (2010); arXiv:1010.5511.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+
+\end{thebibliography}
+
+\end{document}

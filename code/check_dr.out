@@ -1,0 +1,2 @@
+cases 600 fails 0 max |rate - sqrt(rho)| 1.07e-10
+control N=8 R=2 rate 0.980784 sqrt(rho) 0.980785 wrong 0.923880 -> distinguishes: True
