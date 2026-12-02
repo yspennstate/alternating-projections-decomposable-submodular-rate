@@ -1,6 +1,6 @@
 # The exact rate of alternating projections for decomposable submodular minimization
 
-Yitzchak Shmalo, Einstein Institute of Mathematics, The Hebrew University of Jerusalem.
+Yitzchak Shmalo, Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem.
 
 A decomposable submodular function F = F_1 + ... + F_R on N elements can be minimized by alternating projections
 between the subspace z_1 + ... + z_R = 0 and the product of the base polytopes of the F_r. Nishihara, Jegelka and
